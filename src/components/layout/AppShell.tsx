@@ -213,11 +213,16 @@ export function AppShell({
       {/* Live Demo Banner (when built with VITE_DEMO_MODE=true) */}
       {IS_DEMO_MODE && (
         <div
-          className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-center gap-4 px-5 py-3 text-[15px] font-medium text-white sm:text-base"
-          style={{ background: '#162b24' }}
+          className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-center gap-4 text-white"
+          style={{
+            background: '#162b24',
+            padding: '12px 20px',
+            fontSize: '16px',
+            justifyContent: 'center',
+          }}
         >
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-[#3aa88e]" />
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="h-5 w-5 shrink-0 text-[#3aa88e]" />
             <span>
               <strong className="font-bold">Live Demo</strong> —{' '}
               <strong className="num">{demoRemaining}</strong> of{' '}
@@ -228,7 +233,8 @@ export function AppShell({
             href={DEMO_BUY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-[#1e7e68] px-5 py-1.5 text-sm font-bold text-white shadow-sm transition-all hover:brightness-110"
+            className="rounded-full bg-[#1e7e68] font-bold text-white shadow-sm transition-all hover:brightness-110"
+            style={{ padding: '7px 20px', fontSize: '14.5px' }}
           >
             Get the Full App →
           </a>
