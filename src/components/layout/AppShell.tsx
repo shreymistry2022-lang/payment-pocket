@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Landmark,
@@ -26,6 +26,13 @@ import { UserSettings } from '../../types/finance';
 import { ScheduledInstallmentItem } from '../../hooks/useAppData';
 import { formatCurrency, formatDisplayDate } from '../../lib/format';
 import { PaymentStatusChip } from '../ui/StatusChip';
+import {
+  DEMO_BUY_URL,
+  DEMO_MAX_CHANGES,
+  getDemoChangesRemaining,
+  IS_DEMO_MODE,
+  subscribeDemoChanges,
+} from '../../lib/demoMode';
 
 interface AppShellProps {
   activeRoute: AppRoute;
@@ -67,6 +74,16 @@ export function AppShell({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
+  const [demoRemaining, setDemoRemaining] = useState(() =>
+    getDemoChangesRemaining()
+  );
+
+  useEffect(() => {
+    if (!IS_DEMO_MODE) return;
+    return subscribeDemoChanges((used) => {
+      setDemoRemaining(Math.max(0, DEMO_MAX_CHANGES - used));
+    });
+  }, []);
 
   const isMac =
     typeof navigator !== 'undefined' &&
@@ -193,8 +210,32 @@ export function AppShell({
     <div className="relative min-h-screen">
       <div className="ambient-glow" />
 
-      {/* Sample Mode Banner */}
-      {settings.sampleModeActive && (
+      {/* Live Demo Banner (when built with VITE_DEMO_MODE=true) */}
+      {IS_DEMO_MODE && (
+        <div
+          className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs font-medium text-white"
+          style={{ background: '#162b24' }}
+        >
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-[#3aa88e]" />
+            <span>
+              <strong>Live Demo</strong> — {demoRemaining} of {DEMO_MAX_CHANGES}{' '}
+              free changes left
+            </span>
+          </div>
+          <a
+            href={DEMO_BUY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-[#1e7e68] px-3.5 py-1 text-[11px] font-bold text-white hover:brightness-110"
+          >
+            Get the Full App →
+          </a>
+        </div>
+      )}
+
+      {/* Sample Mode Banner (Full App only) */}
+      {!IS_DEMO_MODE && settings.sampleModeActive && (
         <div className="no-print sticky top-0 z-50 flex flex-wrap items-center justify-between gap-2 bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)]">
           <div className="flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Sparkles, X } from 'lucide-react';
 import { AppRoute } from './types/nav';
 import { Loan, PaymentRecord } from './types/finance';
 import {
@@ -6,6 +7,12 @@ import {
   updateSettings,
   useAppData,
 } from './hooks/useAppData';
+import {
+  DEMO_BUY_URL,
+  DEMO_MAX_CHANGES,
+  IS_DEMO_MODE,
+  subscribeDemoChanges,
+} from './lib/demoMode';
 import { clearSampleHousehold, loadSampleHousehold } from './db/sampleData';
 import { AppShell } from './components/layout/AppShell';
 import { CommandPalette } from './components/ui/CommandPalette';
@@ -50,6 +57,14 @@ export function App() {
   const [editingPayment, setEditingPayment] = useState<
     PaymentRecord | undefined
   >(undefined);
+  const [demoLimitModalOpen, setDemoLimitModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!IS_DEMO_MODE) return;
+    return subscribeDemoChanges((_, limitReached) => {
+      if (limitReached) setDemoLimitModalOpen(true);
+    });
+  }, []);
 
   // Global Cmd/Ctrl + K
   useEffect(() => {
@@ -275,6 +290,61 @@ export function App() {
         isSample={isSample}
         currency={settings.currency}
       />
+
+      {/* Demo Limit Reached Modal */}
+      {demoLimitModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          onClick={() => setDemoLimitModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Demo limit reached"
+        >
+          <div
+            className="pp-card w-full max-w-md space-y-4 p-6 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDemoLimitModalOpen(false)}
+                aria-label="Close"
+                className="rounded-full p-1 text-[var(--ink-soft)] hover:bg-[var(--surface-alt)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--success-bg)] text-[var(--primary-strong)]">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <h2 className="font-display text-2xl font-bold text-[var(--ink)]">
+              You&apos;ve Used All {DEMO_MAX_CHANGES} Free Demo Changes
+            </h2>
+            <p className="text-sm text-[var(--ink-soft)]">
+              Get the full version of <strong>Payment Pocket</strong> for
+              unlimited loans, payments, encrypted backups, and the offline
+              desktop edition.
+            </p>
+            <div className="flex flex-col gap-2 pt-2">
+              <a
+                href={DEMO_BUY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pp-btn pp-btn-primary w-full"
+              >
+                Get the Full App →
+              </a>
+              <button
+                type="button"
+                onClick={() => setDemoLimitModalOpen(false)}
+                className="pp-btn pp-btn-ghost w-full"
+              >
+                Continue Exploring (Read-Only)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, DEFAULT_SETTINGS, ensureSettings } from '../db/db';
+import { loadSampleHousehold } from '../db/sampleData';
+import { consumeDemoChange, IS_DEMO_MODE } from '../lib/demoMode';
 import {
   HouseholdMember,
   Loan,
@@ -38,7 +40,11 @@ export function useAppData() {
   const settings: UserSettings = settingsRaw ?? DEFAULT_SETTINGS;
 
   useEffect(() => {
-    ensureSettings();
+    ensureSettings().then(async (s) => {
+      if (IS_DEMO_MODE && !s.sampleModeActive) {
+        await loadSampleHousehold();
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -241,6 +247,7 @@ export async function ensureActiveHousehold(isSample: boolean): Promise<string> 
 }
 
 export async function saveLoan(loan: Loan) {
+  if (!consumeDemoChange()) return;
   await db.loans.put({
     ...loan,
     updatedAt: new Date().toISOString(),
@@ -248,6 +255,7 @@ export async function saveLoan(loan: Loan) {
 }
 
 export async function deleteLoan(loanId: string) {
+  if (!consumeDemoChange()) return;
   await db.transaction(
     'rw',
     [db.loans, db.paymentRecords, db.loanRateHistory, db.extraPrincipalPayments],
@@ -266,6 +274,7 @@ export async function deleteLoan(loanId: string) {
 export async function recordPayment(
   payment: Omit<PaymentRecord, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ) {
+  if (!consumeDemoChange()) return;
   const nowIso = new Date().toISOString();
   const id = payment.id ?? `pay-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -328,6 +337,7 @@ export async function recordPayment(
 }
 
 export async function deletePaymentRecord(paymentId: string) {
+  if (!consumeDemoChange()) return;
   await db.transaction('rw', [db.paymentRecords, db.loans], async () => {
     const existing = await db.paymentRecords.get(paymentId);
     if (!existing) return;
@@ -350,10 +360,12 @@ export async function deletePaymentRecord(paymentId: string) {
 }
 
 export async function saveMember(member: HouseholdMember) {
+  if (!consumeDemoChange()) return;
   await db.members.put(member);
 }
 
 export async function deleteMember(memberId: string) {
+  if (!consumeDemoChange()) return;
   await db.members.delete(memberId);
 }
 
@@ -362,6 +374,7 @@ export async function saveRateChange(rate: LoanRateHistory) {
 }
 
 export async function saveRevolvingAccount(account: RevolvingAccount) {
+  if (!consumeDemoChange()) return;
   await db.revolvingAccounts.put({
     ...account,
     updatedAt: new Date().toISOString(),
@@ -371,6 +384,7 @@ export async function saveRevolvingAccount(account: RevolvingAccount) {
 export async function recordRevolvingPayment(
   payment: Omit<RevolvingPaymentRecord, 'id' | 'createdAt'>
 ) {
+  if (!consumeDemoChange()) return;
   await db.transaction('rw', [db.revolvingPayments, db.revolvingAccounts], async () => {
     const acc = await db.revolvingAccounts.get(payment.accountId);
     if (!acc) return;
