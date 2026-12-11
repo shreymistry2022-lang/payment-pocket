@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ppGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3aa88e" />
+      <stop offset="100%" stop-color="#1e7e68" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#ppGrad)" />
+  <path
+    d="M21 20h14.5c6.35 0 11 4.2 11 10.2S41.85 40.4 35.5 40.4H28v9.6h-7V20zm7 6v8.4h7.1c2.8 0 4.6-1.65 4.6-4.2s-1.8-4.2-4.6-4.2H28z"
+    fill="#ffffff"
+  />
+  <circle cx="45" cy="46" r="5" fill="#dff3e4" />
+</svg>
