@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ShieldCheck,
   Sparkles,
+  Compass,
 } from 'lucide-react';
 import { AppRoute } from '../../types/nav';
 import { UserSettings } from '../../types/finance';
@@ -44,6 +45,7 @@ interface AppShellProps {
     action: 'add-loan' | 'record-payment' | 'extra-principal' | 'add-member'
   ) => void;
   onToggleSampleMode: (enable: boolean) => void;
+  onStartTour: () => void;
   reminders: ScheduledInstallmentItem[];
   children: React.ReactNode;
 }
@@ -68,6 +70,7 @@ export function AppShell({
   onOpenSearch,
   onQuickAction,
   onToggleSampleMode,
+  onStartTour,
   reminders,
   children,
 }: AppShellProps) {
@@ -193,15 +196,28 @@ export function AppShell({
         </nav>
       </div>
 
-      {/* Privacy Footer */}
-      <div className="mt-6 border-t border-[var(--line)] pt-3 text-[11.5px] leading-snug text-[var(--ink-soft)]">
-        <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[var(--primary-strong)]" />
-          Private & Local-First
+      {/* Tour + Privacy Footer */}
+      <div className="mt-6 space-y-3 border-t border-[var(--line)] pt-3 text-[11.5px] leading-snug text-[var(--ink-soft)]">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileDrawerOpen(false);
+            onStartTour();
+          }}
+          className="flex w-full items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-left text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-alt)]"
+        >
+          <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--primary-strong)]" />
+          <span>Take a 2-min tour</span>
+        </button>
+        <div>
+          <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--primary-strong)]" />
+            Private &amp; Local-First
+          </div>
+          <p className="mt-1 opacity-85">
+            Stored privately on this device. Zero bank links.
+          </p>
         </div>
-        <p className="mt-1 opacity-85">
-          Stored privately on this device. Zero bank links.
-        </p>
       </div>
     </div>
   );

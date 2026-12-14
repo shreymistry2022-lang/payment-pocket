@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Lightbulb,
   Landmark,
+  Compass,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -52,6 +53,7 @@ interface OverviewPageProps {
   onAddLoan: () => void;
   onRecordPayment: (installment?: ScheduledInstallmentItem) => void;
   onLoadSample: () => void;
+  onStartTour: () => void;
 }
 
 const CHART_COLORS = [
@@ -74,6 +76,7 @@ export function OverviewPage({
   onAddLoan,
   onRecordPayment,
   onLoadSample,
+  onStartTour,
 }: OverviewPageProps) {
   const [chartView, setChartView] = useState<'monthly' | 'quarterly' | 'yearly'>(
     'monthly'
@@ -440,6 +443,15 @@ export function OverviewPage({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={onStartTour}
+            className="pp-btn pp-btn-outline"
+            title="Six short stops that show where everything lives"
+          >
+            <Compass className="h-4 w-4 text-[var(--primary-strong)]" />
+            Take a two-minute tour
+          </button>
+          <button
+            type="button"
             onClick={() => onRecordPayment()}
             className="pp-btn pp-btn-outline"
           >
@@ -456,6 +468,30 @@ export function OverviewPage({
           </button>
         </div>
       </div>
+
+      {/* Two-Minute Tour Banner */}
+      <button
+        type="button"
+        onClick={onStartTour}
+        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-alt)]/40"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--success-bg)] text-[var(--primary-strong)]">
+            <Compass className="h-4 w-4" />
+          </span>
+          <div>
+            <div className="text-xs font-bold text-[var(--ink)]">
+              Take a two-minute tour · Six short stops that show where everything lives
+            </div>
+            <div className="text-[11px] text-[var(--ink-soft)]">
+              Walk through Overview, My Loans, Calendar, Calculator, Payoff Planner &amp; Settings
+            </div>
+          </div>
+        </div>
+        <span className="text-xs font-bold text-[var(--primary-strong)]">
+          Start tour →
+        </span>
+      </button>
 
       {/* Member Filter Bar */}
       {members.length > 0 && (

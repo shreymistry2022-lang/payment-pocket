@@ -16,6 +16,7 @@ import {
 import { clearSampleHousehold, loadSampleHousehold } from './db/sampleData';
 import { AppShell } from './components/layout/AppShell';
 import { CommandPalette } from './components/ui/CommandPalette';
+import { GuidedTourModal } from './components/ui/GuidedTourModal';
 import { LoanFormModal } from './components/modals/LoanFormModal';
 import { RecordPaymentModal } from './components/modals/RecordPaymentModal';
 import { OverviewPage } from './pages/OverviewPage';
@@ -57,6 +58,7 @@ export function App() {
   const [editingPayment, setEditingPayment] = useState<
     PaymentRecord | undefined
   >(undefined);
+  const [tourOpen, setTourOpen] = useState(false);
   const [demoLimitModalOpen, setDemoLimitModalOpen] = useState(false);
 
   useEffect(() => {
@@ -150,6 +152,7 @@ export function App() {
         onOpenSearch={() => setSearchOpen(true)}
         onQuickAction={handleQuickAction}
         onToggleSampleMode={handleToggleSampleMode}
+        onStartTour={() => setTourOpen(true)}
         reminders={activeReminders}
       >
         {activeRoute === 'overview' && (
@@ -164,6 +167,7 @@ export function App() {
             onAddLoan={handleOpenAddLoan}
             onRecordPayment={handleOpenRecordPayment}
             onLoadSample={() => handleToggleSampleMode(true)}
+            onStartTour={() => setTourOpen(true)}
           />
         )}
 
@@ -266,6 +270,12 @@ export function App() {
         dateFormat={settings.dateFormat}
         onNavigate={handleNavigate}
         onQuickAction={handleQuickAction}
+      />
+
+      <GuidedTourModal
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onNavigate={(r) => handleNavigate(r)}
       />
 
       <LoanFormModal
