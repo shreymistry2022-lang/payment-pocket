@@ -1,7 +1,8 @@
 export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 export const DEMO_MAX_CHANGES = 15;
 export const DEMO_BUY_URL =
-  import.meta.env.VITE_BUY_URL || 'https://YOUR-STORE-BUY-LINK.com';
+  import.meta.env.VITE_BUY_URL ||
+  'https://www.etsy.com/ca/listing/4639343943/debt-payoff-digital-planner-debt-payment?sr_prefetch=1&pf_from=shop_home&ref=shop_home_active_1&pro=1&dd=1&logging_key=d3ab838bebd14f75799c77e67758c12590dd8682%3A4639343943';
 
 const STORAGE_KEY = 'pp_demo_changes_used_v1';
 
