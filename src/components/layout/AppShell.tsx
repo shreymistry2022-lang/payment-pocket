@@ -27,6 +27,7 @@ import { UserSettings } from '../../types/finance';
 import { ScheduledInstallmentItem } from '../../hooks/useAppData';
 import { formatCurrency, formatDisplayDate } from '../../lib/format';
 import { PaymentStatusChip } from '../ui/StatusChip';
+import { SUPPORTED_CURRENCIES } from '../../lib/currencies';
 import {
   DEMO_BUY_URL,
   DEMO_MAX_CHANGES,
@@ -46,6 +47,7 @@ interface AppShellProps {
   ) => void;
   onToggleSampleMode: (enable: boolean) => void;
   onStartTour: () => void;
+  onChangeCurrency: (currency: string) => void;
   reminders: ScheduledInstallmentItem[];
   children: React.ReactNode;
 }
@@ -71,6 +73,7 @@ export function AppShell({
   onQuickAction,
   onToggleSampleMode,
   onStartTour,
+  onChangeCurrency,
   reminders,
   children,
 }: AppShellProps) {
@@ -336,6 +339,21 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Quick Currency Switcher */}
+              <select
+                aria-label="Change currency"
+                value={settings.currency}
+                onChange={(e) => onChangeCurrency(e.target.value)}
+                className="h-9 max-w-[115px] cursor-pointer rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-bold text-[var(--ink)] focus:border-[var(--primary-strong)] focus:outline-none"
+                title="Change currency"
+              >
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol}) — {c.name}
+                  </option>
+                ))}
+              </select>
+
               {/* Mobile search button */}
               <button
                 type="button"
