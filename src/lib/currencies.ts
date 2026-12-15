@@ -4,7 +4,22 @@ export interface CurrencyOption {
   symbol: string;
 }
 
-export const SUPPORTED_CURRENCIES: CurrencyOption[] = [
+const POPULAR_CODES = [
+  'USD',
+  'EUR',
+  'GBP',
+  'CAD',
+  'AUD',
+  'INR',
+  'JPY',
+  'CNY',
+  'CHF',
+  'SGD',
+  'NZD',
+  'AED',
+];
+
+const FALLBACK_CURRENCIES: CurrencyOption[] = [
   { code: 'USD', name: 'US Dollar', symbol: '$' },
   { code: 'EUR', name: 'Euro', symbol: '€' },
   { code: 'GBP', name: 'British Pound', symbol: '£' },
@@ -16,43 +31,61 @@ export const SUPPORTED_CURRENCIES: CurrencyOption[] = [
   { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF' },
   { code: 'SGD', name: 'Singapore Dollar', symbol: 'S$' },
   { code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ$' },
-  { code: 'HKD', name: 'Hong Kong Dollar', symbol: 'HK$' },
   { code: 'AED', name: 'UAE Dirham', symbol: 'AED' },
-  { code: 'SAR', name: 'Saudi Riyal', symbol: 'SAR' },
-  { code: 'QAR', name: 'Qatari Riyal', symbol: 'QAR' },
-  { code: 'KWD', name: 'Kuwaiti Dinar', symbol: 'KWD' },
-  { code: 'BHD', name: 'Bahraini Dinar', symbol: 'BHD' },
-  { code: 'OMR', name: 'Omani Rial', symbol: 'OMR' },
-  { code: 'SEK', name: 'Swedish Krona', symbol: 'kr' },
-  { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr' },
-  { code: 'DKK', name: 'Danish Krone', symbol: 'kr' },
-  { code: 'KRW', name: 'South Korean Won', symbol: '₩' },
-  { code: 'TWD', name: 'New Taiwan Dollar', symbol: 'NT$' },
-  { code: 'MXN', name: 'Mexican Peso', symbol: 'MX$' },
-  { code: 'BRL', name: 'Brazilian Real', symbol: 'R$' },
-  { code: 'ZAR', name: 'South African Rand', symbol: 'R' },
-  { code: 'TRY', name: 'Turkish Lira', symbol: '₺' },
-  { code: 'PLN', name: 'Polish Zloty', symbol: 'zł' },
-  { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč' },
-  { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft' },
-  { code: 'RON', name: 'Romanian Leu', symbol: 'lei' },
-  { code: 'ILS', name: 'Israeli New Shekel', symbol: '₪' },
-  { code: 'THB', name: 'Thai Baht', symbol: '฿' },
-  { code: 'MYR', name: 'Malaysian Ringgit', symbol: 'RM' },
-  { code: 'IDR', name: 'Indonesian Rupiah', symbol: 'Rp' },
-  { code: 'PHP', name: 'Philippine Peso', symbol: '₱' },
-  { code: 'VND', name: 'Vietnamese Dong', symbol: '₫' },
-  { code: 'PKR', name: 'Pakistani Rupee', symbol: 'Rs' },
-  { code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳' },
-  { code: 'LKR', name: 'Sri Lankan Rupee', symbol: 'Rs' },
-  { code: 'NPR', name: 'Nepalese Rupee', symbol: 'Rs' },
-  { code: 'EGP', name: 'Egyptian Pound', symbol: 'E£' },
-  { code: 'NGN', name: 'Nigerian Naira', symbol: '₦' },
-  { code: 'KES', name: 'Kenyan Shilling', symbol: 'KSh' },
-  { code: 'ARS', name: 'Argentine Peso', symbol: 'ARS' },
-  { code: 'CLP', name: 'Chilean Peso', symbol: 'CLP' },
-  { code: 'COP', name: 'Colombian Peso', symbol: 'COP' },
-  { code: 'PEN', name: 'Peruvian Sol', symbol: 'S/' },
-  { code: 'ISK', name: 'Icelandic Króna', symbol: 'kr' },
-  { code: 'RUB', name: 'Russian Ruble', symbol: '₽' },
 ];
+
+function getCurrencySymbol(code: string): string {
+  try {
+    const parts = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: code,
+      currencyDisplay: 'narrowSymbol',
+    }).formatToParts(0);
+    return parts.find((p) => p.type === 'currency')?.value || code;
+  } catch {
+    return code;
+  }
+}
+
+function buildAllCurrencies(): CurrencyOption[] {
+  try {
+    const intlAny = Intl as unknown as {
+      supportedValuesOf?: (key: string) => string[];
+      DisplayNames?: new (
+        locales: string[],
+        options: { type: string }
+      ) => { of: (code: string) => string | undefined };
+    };
+
+    if (typeof intlAny.supportedValuesOf !== 'function') {
+      return FALLBACK_CURRENCIES;
+    }
+
+    const codes = intlAny.supportedValuesOf('currency');
+    const displayNames =
+      typeof intlAny.DisplayNames === 'function'
+        ? new intlAny.DisplayNames(['en'], { type: 'currency' })
+        : null;
+
+    const all: CurrencyOption[] = codes.map((code) => ({
+      code,
+      name: displayNames?.of(code) || code,
+      symbol: getCurrencySymbol(code),
+    }));
+
+    const popularSet = new Set(POPULAR_CODES);
+    const popular = POPULAR_CODES.map((c) =>
+      all.find((item) => item.code === c)
+    ).filter((x): x is CurrencyOption => Boolean(x));
+
+    const rest = all
+      .filter((item) => !popularSet.has(item.code))
+      .sort((a, b) => a.code.localeCompare(b.code));
+
+    return [...popular, ...rest];
+  } catch {
+    return FALLBACK_CURRENCIES;
+  }
+}
+
+export const SUPPORTED_CURRENCIES: CurrencyOption[] = buildAllCurrencies();

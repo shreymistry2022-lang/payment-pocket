@@ -153,6 +153,7 @@ export function App() {
         onQuickAction={handleQuickAction}
         onToggleSampleMode={handleToggleSampleMode}
         onStartTour={() => setTourOpen(true)}
+        onChangeCurrency={(currency) => updateSettings({ currency })}
         reminders={activeReminders}
       >
         {activeRoute === 'overview' && (
